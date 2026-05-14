@@ -26,11 +26,11 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 @Controller
 public class BookController {
-    
+
     private final BookMstService bookMstService;
 
     @Autowired
-    public BookController(BookMstService bookMstService){
+    public BookController(BookMstService bookMstService) {
         this.bookMstService = bookMstService;
     }
 
@@ -38,7 +38,7 @@ public class BookController {
     public String index(Model model) {
         // 書籍を全件取得
         List<BookMstDto> bookMstList = this.bookMstService.findAvailableWithStockCount();
-        
+
         model.addAttribute("bookMstList", bookMstList);
 
         return "book/index";
@@ -52,38 +52,34 @@ public class BookController {
 
         return "book/add";
     }
-    
 
-
-
- @PostMapping("/book/add")
+    @PostMapping("/book/add")
     public String add(@Valid @ModelAttribute BookMstDto bookMstDto, BindingResult result, RedirectAttributes ra) {
         try {
 
-boolean errIsbnFlg = false;
-BookMst IsbnExist = this.bookMstService.selectByIsbn(bookMstDto.getIsbn());
+            boolean errIsbnFlg = false;
+            BookMst IsbnExist = this.bookMstService.selectByIsbn(bookMstDto.getIsbn());
 
-            if(IsbnExist != null){
+            if (IsbnExist != null) {
                 result.rejectValue("ISBN", "error.value", "登録済みのISBNです");
                 errIsbnFlg = true;
             }
-           
-            
+
             if (errIsbnFlg) {
-                throw new Exception("ISBN already exists.");
+                throw new Exception("Isbn already exists.");
             }
 
             this.bookMstService.save(bookMstDto);
 
-            return "/book/index";
+            return "redirect:/book/index";
+
         } catch (Exception e) {
             log.error(e.getMessage());
 
-            ra.addFlashAttribute("BookMstDto","bookMstDto");
+            ra.addFlashAttribute("BookMstDto", bookMstDto);
             ra.addFlashAttribute("org.springframework.validation.BindingResult.BookMstDto", result);
 
-            return "redirect:/book/index";
+            return "/book/add";
         }
     }
 }
-    
